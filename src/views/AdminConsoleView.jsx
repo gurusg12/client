@@ -51,13 +51,19 @@ export function AdminConsoleView({ token, user, onAuthSuccess }) {
           method: 'POST',
           body: { name: claimName, email: claimEmail, password: claimPassword },
         });
+        if (!res?.token || !res?.user) {
+          throw new Error('Admin bootstrap response was incomplete. Check VITE_API_URL.');
+        }
         onAuthSuccess(res.token, res.user);
       } else {
         const res = await apiRequest('/auth/login', {
           method: 'POST',
           body: { email: claimEmail, password: claimPassword },
         });
-        if (res.user?.role !== 'admin') {
+        if (!res?.token || !res?.user) {
+          throw new Error('Admin login response was incomplete. Check VITE_API_URL.');
+        }
+        if (res.user.role !== 'admin') {
           throw new Error('This account does not hold Super Admin privileges.');
         }
         onAuthSuccess(res.token, res.user);
