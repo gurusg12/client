@@ -26,6 +26,9 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess, onOpenAdmin }) {
         ? { email, password }
         : { name, email, password, role, storeName, storeDescription, referralCode };
       const data = await apiRequest(endpoint, { method: 'POST', body: payload });
+      if (!data?.token || !data?.user) {
+        throw new Error('Authentication response was incomplete. Check your backend API connection (VITE_API_URL).');
+      }
       onAuthSuccess(data.token, data.user);
       onClose();
     } catch (err) {
