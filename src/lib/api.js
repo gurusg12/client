@@ -21,7 +21,22 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  const data = await res.json().catch(() => ({}));
+  const rawText = await res.text();
+  let data = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(
+        `Unexpected non-JSON response (${res.status}). Ensure VITE_API_URL points to your deployed backend URL during build.`
+      );
+    }
+  } else if (res.ok) {
+    throw new Error(
+      'Empty response from API endpoint. Ensure VITE_API_URL is set to your deployed backend URL and rebuild the client.'
+    );
+  }
+
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
